@@ -22,22 +22,22 @@ import type { SceneObject } from "../lib/types";
   console.log(`  ocupação: ${occupancyPct(placed)}%`);
 }
 
-// 2. Limites do campo e alinhamento de grelha
+// 2. Limites do campo e alinhamento de grelha (campo 16×16, centros ∈ [-7.5, 7.5])
 {
   // 1×1 só vive em centros de meio-célula
-  assert.ok(!canPlace([], "mesa-redonda", -5.75, 0, 0), "fora a oeste");
-  assert.ok(!canPlace([], "mesa-redonda", 5.75, 0, 0), "fora a este");
-  assert.ok(!canPlace([], "mesa-redonda", 0, -5.75, 0), "fora ao norte");
-  assert.ok(!canPlace([], "mesa-redonda", 0, 5.75, 0), "fora ao sul");
-  assert.ok(canPlace([], "mesa-redonda", -5.5, -5.5, 0), "canto NW válido");
-  assert.ok(canPlace([], "mesa-redonda", 5.5, 5.5, 0), "canto SE válido");
+  assert.ok(!canPlace([], "mesa-redonda", -7.75, 0, 0), "fora a oeste");
+  assert.ok(!canPlace([], "mesa-redonda", 7.75, 0, 0), "fora a este");
+  assert.ok(!canPlace([], "mesa-redonda", 0, -7.75, 0), "fora ao norte");
+  assert.ok(!canPlace([], "mesa-redonda", 0, 7.75, 0), "fora ao sul");
+  assert.ok(canPlace([], "mesa-redonda", -7.5, -7.5, 0), "canto NW válido");
+  assert.ok(canPlace([], "mesa-redonda", 7.5, 7.5, 0), "canto SE válido");
   assert.ok(!canPlace([], "mesa-redonda", 0, 0, 0), "centro inteiro inválido para 1×1");
   assert.ok(canPlace([], "mesa-redonda", 0.5, 0.5, 0), "centro de meio-célula válido");
   // objeto de 2×1 (x inteiro, z meio-célula) no limite
-  assert.ok(canPlace([], "balcao", 5, 0.5, 0), "balcão 2×1 apojado no limite leste");
-  assert.ok(!canPlace([], "balcao", 5.5, 0.5, 0), "balcão 2×1 desalinhado no limite leste");
-  assert.ok(canPlace([], "balcao", 0, 5.5, 0), "balcão 2×1 apojado no limite sul");
-  assert.ok(!canPlace([], "balcao", 0, 6.5, 0), "balcão 2×1 cortado do limite sul");
+  assert.ok(canPlace([], "balcao", 7, 0.5, 0), "balcão 2×1 apojado no limite leste");
+  assert.ok(!canPlace([], "balcao", 7.5, 0.5, 0), "balcão 2×1 desalinhado no limite leste");
+  assert.ok(canPlace([], "balcao", 0, 7.5, 0), "balcão 2×1 apojado no limite sul");
+  assert.ok(!canPlace([], "balcao", 0, 8.5, 0), "balcão 2×1 cortado do limite sul");
   console.log("✓ limites do campo e alinhamento de grelha");
 }
 
@@ -87,8 +87,8 @@ import type { SceneObject } from "../lib/types";
 
 // 5. Campo
 {
-  assert.strictEqual(FIELD_CELLS * FIELD_CELLS, 144);
-  console.log("✓ campo 12×12 = 144 células");
+  assert.strictEqual(FIELD_CELLS * FIELD_CELLS, 256);
+  console.log("✓ campo 16×16 = 256 células");
 }
 
 // 6. Persistência (shim de localStorage)

@@ -24,6 +24,12 @@ export function loadPersisted(): { data: PersistedScene | null; error: string | 
       return { data: null, error: null };
     }
 
+    // Migração v1 (campo 12×12): a demo antiga é substituída pela nova;
+    // layouts próprios do utilizador continuam válidos no campo 16×16.
+    if (parsed.v === 1) {
+      if (parsed.isDemo === true) return { data: null, error: null };
+    }
+
     const seen = new Set<string>();
     const objects: SceneObject[] = [];
     for (const o of parsed.objects) {
@@ -77,7 +83,7 @@ export function loadPersisted(): { data: PersistedScene | null; error: string | 
 
     return {
       data: {
-        v: 1,
+        v: 2,
         isDemo: parsed.isDemo === true,
         restaurant,
         objects: valid,
@@ -101,7 +107,7 @@ export function persistScene(input: {
   if (typeof window === "undefined") return null;
   try {
     const data: PersistedScene = {
-      v: 1,
+      v: 2,
       isDemo: input.isDemo,
       restaurant: input.restaurant,
       objects: input.objects,

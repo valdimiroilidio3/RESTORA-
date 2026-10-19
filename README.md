@@ -8,8 +8,18 @@
 
 - **Ambiente 3D isométrico** (React Three Fiber + Three.js, câmara ortográfica):
   - zoom, rotação e pan da câmara;
-  - grelha de construção 12×12 com limite visível do campo;
-  - sombras e iluminação de cena (lâmpadas e letreiro neon emitem luz real).
+  - grelha de construção 16×16 (256 células) com limite visível do campo;
+  - sala com pavimento em azulejos (textura procedural), quatro paredes com janelas,
+    porta e janela de serviço — as paredes entre a câmara e a cena **desvanecem
+    automaticamente** (estilo corte isométrico);
+  - sombras, iluminação em 3 camadas (ambiente + hemisfério + solar) e luz real
+    das lâmpadas, letreiro neon e forno.
+- **Demonstração com vida** (identificada como demo, §6):
+  - layout 16×16 com cozinha, bar com garrafas, salão com 5 mesas, zona lounge;
+  - **personagens** low-poly: clientes sentados a "respirar" e staff/clientes a
+    caminhar em percursos (braços e pernas animados);
+  - lustres pendentes sobre as mesas, taças/pratos/pães nas mesas e tapete na lounge;
+  - a ambiação desaparece quando o utilizador altera o layout (o espaço fica "real").
 - **Editor (modo Construir):**
   - catálogo com 15 objetos em 5 categorias (mesas, cadeiras, balcões, equipamento, decoração);
   - colocação com pré-visualização *ghost* — verde = posição válida, vermelho = ocupada/fora do campo;
@@ -61,13 +71,16 @@ npm test           # testes da lógica de grelha/persistência (scripts/logic.te
 ```
 app/                  # layout, página, estilos globais (design tokens), ícone
 components/
-  scene/              # Canvas, palco/grelha, objetos 3D, plano de interação, ghost
+  scene/              # Canvas, sala (Room), palco/grelha (Stage), objetos 3D
+                      # (ItemMesh), personagens (Characters), ambiação demo
+                      # (DemoAmbience), plano de interação (InteractionPlane)
   ui/                 # primitivas (Button, Card)
   TopBar / Sidebar / Overview / Toasts / EmptyState / SceneErrorBoundary / AppShell
 lib/
   catalog.ts          # itens, categorias, pegadas, validação de posição, ocupação
-  demo.ts             # layout de demonstração
-  persistence.ts      # leitura/escrita/validação do estado guardado
+  demo.ts             # layout de demonstração + personagens/lustres/objetos demo
+  textures.ts         # texturas procedurais (pavimento e paredes, canvas)
+  persistence.ts      # leitura/escrita/validação/migração do estado guardado
   types.ts            # tipos do domínio
 store/
   useRestaurantStore.ts  # estado global (Zustand): objetos, seleção, modos, save, atividade, toasts

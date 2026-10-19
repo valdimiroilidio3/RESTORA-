@@ -13,7 +13,7 @@ import {
   Trash2,
   Waypoints,
 } from "lucide-react";
-import { getItem, occupancyPct } from "@/lib/catalog";
+import { FIELD_CELLS, getItem, occupancyPct } from "@/lib/catalog";
 import type { ActivityKind } from "@/lib/types";
 import { useRestaurantStore } from "@/store/useRestaurantStore";
 import { Card } from "./ui/Card";
@@ -103,8 +103,8 @@ export function Overview() {
         <Stat label="Decoração" value={metrics.decoration} />
       </div>
       <p className="-mt-1 px-1 text-[10px] leading-relaxed text-ink-faint">
-        Capacidade estimada a 4 lugares por mesa; espaço ocupado calculado sobre as 144
-        células do campo.
+        Capacidade estimada a 4 lugares por mesa; espaço ocupado calculado sobre as{" "}
+        {FIELD_CELLS * FIELD_CELLS} células do campo.
       </p>
 
       {selected && selectedItem && mode === "edit" ? (

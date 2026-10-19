@@ -51,8 +51,9 @@ export interface ToastItem {
   kind: ToastKind;
 }
 
+/** Versão do documento persistido (1 = campo 12×12, 2 = campo 16×16). */
 export interface PersistedScene {
-  v: 1;
+  v: 1 | 2;
   isDemo: boolean;
   restaurant: RestaurantInfo;
   objects: SceneObject[];

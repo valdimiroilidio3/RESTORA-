@@ -1,7 +1,7 @@
 import type { ObjectCategory, Rotation, SceneObject } from "./types";
 
 /** Lado do campo de construção, em células de 1×1. */
-export const FIELD_CELLS = 12;
+export const FIELD_CELLS = 16;
 export const HALF = FIELD_CELLS / 2;
 
 export interface ItemDef {

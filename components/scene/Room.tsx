@@ -9,7 +9,8 @@ import { makeFloorTexture, makeWallTexture } from "@/lib/textures";
 /**
  * Sala do restaurante: pavimento texturizado e quatro paredes com janelas,
  * porta e janela de serviço. As paredes que ficam entre a câmara e a cena
- * desvanecem automaticamente (estilo corte isométrico).
+ * desvanecem automaticamente (estilo corte isométrico). Inclui poeira
+ * atmosférica em suspensão (1 draw call).
  */
 
 interface WallDef {
@@ -25,6 +26,44 @@ const WALLS: WallDef[] = [
   { key: "west", normal: [-1, 0], position: [-HALF, 1.5, 0], rotY: Math.PI / 2 },
   { key: "east", normal: [1, 0], position: [HALF, 1.5, 0], rotY: -Math.PI / 2 },
 ];
+
+/** Poeira em suspensão, à deriva. */
+function Dust() {
+  const ref = useRef<THREE.Points>(null);
+  const positions = useMemo(() => {
+    const arr = new Float32Array(140 * 3);
+    for (let i = 0; i < 140; i++) {
+      arr[i * 3] = (Math.random() - 0.5) * 15;
+      arr[i * 3 + 1] = 0.2 + Math.random() * 2.6;
+      arr[i * 3 + 2] = (Math.random() - 0.5) * 15;
+    }
+    return arr;
+  }, []);
+
+  useFrame(({ clock }) => {
+    const p = ref.current;
+    if (!p) return;
+    const t = clock.elapsedTime;
+    p.rotation.y = t * 0.012;
+    p.position.y = Math.sin(t * 0.1) * 0.06;
+  });
+
+  return (
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#9fb4d8"
+        size={0.035}
+        sizeAttenuation
+        transparent
+        opacity={0.13}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
 
 export function Room() {
   const floorTex = useMemo(() => makeFloorTexture(), []);
@@ -97,6 +136,8 @@ export function Room() {
           <meshStandardMaterial color="#22304a" roughness={0.9} />
         </mesh>
       ))}
+
+      <Dust />
     </group>
   );
 }

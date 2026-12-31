@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 
 /**
  * Representações 3D de cada item do catálogo, construídas com primitivas do
@@ -542,8 +544,27 @@ function Lamp() {
 }
 
 function NeonSign() {
+  const group = useRef<THREE.Group>(null);
+  const light = useRef<THREE.PointLight>(null);
+
+  // flicker de néon: oscilação fina + quedas raras de intensidade
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (!group.current) return;
+    const base = 1.55 + Math.sin(t * 9) * 0.07 + Math.sin(t * 2.3) * 0.05;
+    const dip = Math.sin(t * 29.3) > 0.985 ? 0.4 : 1;
+    const v = base * dip;
+    group.current.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m && m.isMeshStandardMaterial && m.emissiveIntensity > 1) {
+        m.emissiveIntensity = v;
+      }
+    });
+    if (light.current) light.current.intensity = 2.5 * dip;
+  });
+
   return (
-    <group>
+    <group ref={group}>
       <mesh castShadow position={[-0.8, 0.5, 0]}>
         <boxGeometry args={[0.07, 1, 0.07]} />
         <Mat c={C.black} rough={0.5} />
@@ -568,7 +589,14 @@ function NeonSign() {
         <boxGeometry args={[0.5, 0.07, 0.03]} />
         <Mat c="#0b2735" e="#f472b6" ei={1.5} rough={0.3} />
       </mesh>
-      <pointLight position={[0, 1.1, 0.5]} intensity={2.5} distance={4.5} color="#38bdf8" decay={2} />
+      <pointLight
+        ref={light}
+        position={[0, 1.1, 0.5]}
+        intensity={2.5}
+        distance={4.5}
+        color="#38bdf8"
+        decay={2}
+      />
     </group>
   );
 }
